@@ -65,11 +65,38 @@ export function SelectRemainingNumbersModal({
   
   // Board type configuration & dynamic promotion discount
   const typeInfo = getBoardTypeInfo(round?.boardType);
-  const step = typeInfo.numbersPerStep; // 3 for duck/wheel, 4 for lotto
-  const discount = typeInfo.calculateDiscount(count);
+  const step = typeInfo.numbersPerStep; // 3 for duck/wheel, 4 for lotto, etc.
+  const discount = typeInfo.calculateDiscount(count, pricePerNumber);
   const finalTotal = Math.max(0, rawTotal - discount);
-  const remainder = count % step;
-  const nextDiscountHint = count > 0 && remainder !== 0 ? step - remainder : 0;
+  const freeCount = typeInfo.freeEvery ? Math.floor(count / typeInfo.freeEvery) : 0;
+
+  let nextPromoTip = null;
+  if (count > 0) {
+    if (typeInfo.freeEvery) {
+      const freeRem = count % typeInfo.freeEvery;
+      const needForFree = freeRem !== 0 ? typeInfo.freeEvery - freeRem : 0;
+      const cashRem = typeInfo.cashStep ? (count % typeInfo.cashStep) : 0;
+      const needForCash = typeInfo.cashStep && cashRem !== 0 ? typeInfo.cashStep - cashRem : 0;
+
+      if (needForFree > 0 && (needForCash === 0 || needForFree <= needForCash)) {
+        nextPromoTip = (
+          <>🎁 เลือกอีก <strong>{needForFree}</strong> เบอร์ แถมฟรี 1 เบอร์! (ฟรี <strong>{pricePerNumber.toLocaleString()}.-</strong>)</>
+        );
+      } else if (needForCash > 0) {
+        nextPromoTip = (
+          <>💡 เลือกอีก <strong>{needForCash}</strong> เบอร์ ลดเพิ่มอีก <strong>{typeInfo.cashDiscountPerStep}.-</strong></>
+        );
+      }
+    } else {
+      const remainder = count % step;
+      const nextDiscountHint = remainder !== 0 ? step - remainder : 0;
+      if (nextDiscountHint > 0) {
+        nextPromoTip = (
+          <>💡 เลือกอีก <strong>{nextDiscountHint}</strong> เบอร์ รับส่วนลดเพิ่มเป็น <strong>{discount + typeInfo.discountPerStep}.-</strong></>
+        );
+      }
+    }
+  }
 
   // Toggle selection of a single number
   const toggleNumber = (numStr) => {
@@ -374,9 +401,9 @@ export function SelectRemainingNumbersModal({
                 )}
               </div>
               {/* Dynamic discount hint */}
-              {nextDiscountHint > 0 && count > 0 && (
+              {nextPromoTip && count > 0 && (
                 <div className="next-discount-tip animate-fade-in">
-                  💡 เลือกอีก <strong>{nextDiscountHint}</strong> เบอร์ รับส่วนลดเพิ่มเป็น <strong>{discount + typeInfo.discountPerStep}.-</strong>
+                  {nextPromoTip}
                 </div>
               )}
             </div>
@@ -385,7 +412,7 @@ export function SelectRemainingNumbersModal({
               {discount > 0 ? (
                 <>
                   <div className="promo-discount-badge animate-fade-in">
-                    ลด -{discount}.-
+                    {freeCount > 0 ? `ฟรี ${freeCount} เบอร์ · ลด -${discount.toLocaleString()}.-` : `ลด -${discount.toLocaleString()}.-`}
                   </div>
                   <div className="total-price-val">
                     <span className="raw-price-strikethrough">{rawTotal.toLocaleString()}</span>

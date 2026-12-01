@@ -46,6 +46,72 @@ export const BOARD_TYPES = {
     startNumber: 0, // ทายหวย เริ่มที่ 00-99
     defaultCount: 100,
     calculateDiscount: (count) => Math.floor(count / 4) * 10
+  },
+  lotto_3_free_1: {
+    id: 'lotto_3_free_1',
+    name: 'หวย 3 แถม 1',
+    promoText: 'ซื้อ 3 แถม 1 (ครบ 4 ฟรี 1)',
+    promoBadge: '🎁 หวย 3 แถม 1',
+    promoDetail: 'ซื้อครบทุก 3 เบอร์ แถมฟรี 1 เบอร์ (เลือก 4 เบอร์ จ่าย 3 เบอร์)',
+    icon: '🎁',
+    discountPerStep: 0,
+    numbersPerStep: 4,
+    freeEvery: 4,
+    cashStep: 0,
+    cashDiscountPerStep: 0,
+    startNumber: 0,
+    defaultCount: 100,
+    calculateDiscount: (count, pricePerNum = 0) => Math.floor(count / 4) * (Number(pricePerNum) || 0)
+  },
+  lotto_3_free_1_disc_10: {
+    id: 'lotto_3_free_1_disc_10',
+    name: 'หวย 3 แถม 1 ลด 10 บาท',
+    promoText: '3 แถม 1 + ทีละ 3 ลด 10',
+    promoBadge: '🔥 หวย 3 แถม 1 ลด 10 บาท',
+    promoDetail: 'ซื้อ 3 แถม 1 (ครบ 4 ฟรี 1) และลดเพิ่มทีละ 10.- ทุกๆ 3 เบอร์',
+    icon: '🔥',
+    discountPerStep: 10,
+    numbersPerStep: 3,
+    freeEvery: 4,
+    cashStep: 3,
+    cashDiscountPerStep: 10,
+    startNumber: 0,
+    defaultCount: 100,
+    calculateDiscount: (count, pricePerNum = 0) =>
+      (Math.floor(count / 4) * (Number(pricePerNum) || 0)) + (Math.floor(count / 3) * 10)
+  },
+  lotto_4_free_1: {
+    id: 'lotto_4_free_1',
+    name: 'หวย 4 แถม 1',
+    promoText: 'ซื้อ 4 แถม 1 (ครบ 5 ฟรี 1)',
+    promoBadge: '🎉 หวย 4 แถม 1',
+    promoDetail: 'ซื้อครบทุก 4 เบอร์ แถมฟรี 1 เบอร์ (เลือก 5 เบอร์ จ่าย 4 เบอร์)',
+    icon: '🎉',
+    discountPerStep: 0,
+    numbersPerStep: 5,
+    freeEvery: 5,
+    cashStep: 0,
+    cashDiscountPerStep: 0,
+    startNumber: 0,
+    defaultCount: 100,
+    calculateDiscount: (count, pricePerNum = 0) => Math.floor(count / 5) * (Number(pricePerNum) || 0)
+  },
+  lotto_4_free_1_disc_10: {
+    id: 'lotto_4_free_1_disc_10',
+    name: 'หวย 4 แถม 1 ลด 10 บาท',
+    promoText: '4 แถม 1 + ทีละ 3 ลด 10',
+    promoBadge: '💎 หวย 4 แถม 1 ลด 10 บาท',
+    promoDetail: 'ซื้อ 4 แถม 1 (ครบ 5 ฟรี 1) และลดเพิ่มทีละ 10.- ทุกๆ 3 เบอร์',
+    icon: '💎',
+    discountPerStep: 10,
+    numbersPerStep: 3,
+    freeEvery: 5,
+    cashStep: 3,
+    cashDiscountPerStep: 10,
+    startNumber: 0,
+    defaultCount: 100,
+    calculateDiscount: (count, pricePerNum = 0) =>
+      (Math.floor(count / 5) * (Number(pricePerNum) || 0)) + (Math.floor(count / 3) * 10)
   }
 };
 
@@ -72,7 +138,7 @@ export const calculateBookingPrice = (booking, board) => {
   const typeInfo = getBoardTypeInfo(board.boardType);
   const discount = booking.discount != null
     ? Number(booking.discount)
-    : (typeInfo?.calculateDiscount ? typeInfo.calculateDiscount(count) : 0);
+    : (typeInfo?.calculateDiscount ? typeInfo.calculateDiscount(count, pricePerNum) : 0);
   const finalPrice = Math.max(0, rawPrice - discount);
 
   return { rawPrice, discount, finalPrice };

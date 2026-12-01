@@ -1979,7 +1979,7 @@ body {
 /* Board Type Selection Grid */
 .board-type-select-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
   gap: 10px;
   width: 100%;
 }
