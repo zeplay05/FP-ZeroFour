@@ -6,7 +6,8 @@ import {
   BookOpen,
   Headphones,
   Menu, 
-  X
+  X,
+  Sparkles
 } from 'lucide-react';
 import { LiveClock } from './LiveClock';
 
@@ -17,6 +18,7 @@ export function AppNavbar({
   onNavigateHome,
   onNavigateCards,
   onNavigateBorders,
+  onNavigateGacha,
   onOpenContact,
   onOpenAdminLogin,
   isAdmin
@@ -45,6 +47,7 @@ export function AppNavbar({
   const isHomeActive = viewMode === 'home' && (!activeTab || activeTab === 'home');
   const isCardsActive = viewMode === 'cards' || activeTab === 'cards';
   const isBordersActive = viewMode === 'borders' || activeTab === 'borders';
+  const isGachaActive = viewMode === 'gacha' || activeTab === 'gacha';
   const isBoardsActive = activeTab === 'boards';
   const isHowToActive = activeTab === 'how-to-book';
   const isContactActive = viewMode === 'contact' || activeTab === 'contact';
@@ -102,6 +105,22 @@ export function AppNavbar({
           <Layers size={17} className="nav-tab-icon" />
           <span>ขอบการ์ด</span>
           <span className="nav-hot-badge">ใหม่</span>
+        </button>
+
+        {/* 2.5. เมนูจุ่มวัดดวง */}
+        <button
+          type="button"
+          className={`nav-v2-tab-item ${isGachaActive ? 'active' : ''}`}
+          onClick={() => {
+            onNavigateGacha?.();
+            onSelectTab?.('gacha');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          title="จุ่มการ์ดวัดดวง"
+        >
+          <Sparkles size={17} className="nav-tab-icon text-gold" />
+          <span>จุ่มวัดดวง</span>
+          <span className="nav-hot-badge">HOT</span>
         </button>
 
         {/* 3. กระดาน */}
@@ -195,6 +214,24 @@ export function AppNavbar({
               <span>ขอบการ์ด</span>
             </div>
             <span className="nav-hot-badge">ใหม่</span>
+          </button>
+
+          <button
+            type="button"
+            className={`mobile-nav-item ${isGachaActive ? 'active' : ''}`}
+            onClick={() => {
+              handleMenuClick(() => {
+                onNavigateGacha?.();
+                onSelectTab?.('gacha');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              });
+            }}
+          >
+            <div className="mobile-nav-item-content">
+              <Sparkles size={18} className="text-gold" />
+              <span>จุ่มวัดดวง</span>
+            </div>
+            <span className="nav-hot-badge">HOT</span>
           </button>
 
           <button

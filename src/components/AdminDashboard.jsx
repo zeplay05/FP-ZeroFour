@@ -42,6 +42,7 @@ import {
 } from 'lucide-react';
 import { AdminMusicTab } from './AdminMusicTab';
 import { AdminBordersTab } from './AdminBordersTab';
+import { AdminGachaTab } from './AdminGachaTab';
 import { SlipViewerModal } from './SlipViewerModal';
 import { PaymentSettingsModal } from './PaymentSettingsModal';
 import { getBoardTypeInfo, BOARD_TYPES, calculateBookingPrice } from '../utils/lotteryData';
@@ -117,6 +118,8 @@ export function AdminDashboard({
   onUpdateShipping,
   orders = [],
   onUpdateOrders,
+  gachaBoards = [],
+  onUpdateGachaBoards,
   onExitAdmin,
   paymentConfig,
   onUpdatePaymentConfig
@@ -1076,11 +1079,25 @@ export function AdminDashboard({
 
           <button
             type="button"
+            className={`admin-nav-tab-btn ${activeTab === 'gacha' ? 'active' : ''}`}
+            onClick={() => setActiveTab('gacha')}
+          >
+            <Sparkles size={17} />
+            <span>3. จุ่มวัดดวง</span>
+            {(gachaBoards || []).reduce((acc, b) => acc + (b.plays || []).filter(p => p.paymentStatus === 'pending_verification').length, 0) > 0 && (
+              <span className="admin-nav-pulse-badge">
+                {(gachaBoards || []).reduce((acc, b) => acc + (b.plays || []).filter(p => p.paymentStatus === 'pending_verification').length, 0)}
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
             className={`admin-nav-tab-btn ${activeTab === 'cards' ? 'active' : ''}`}
             onClick={() => setActiveTab('cards')}
           >
             <CreditCard size={17} />
-            <span>3. จัดการการ์ด</span>
+            <span>4. จัดการการ์ด</span>
           </button>
 
           <button
@@ -1089,7 +1106,7 @@ export function AdminDashboard({
             onClick={() => setActiveTab('music')}
           >
             <Music size={17} />
-            <span>4. จัดการเพลงพื้นหลัง</span>
+            <span>5. จัดการเพลงพื้นหลัง</span>
           </button>
         </div>
       </header>
@@ -2570,7 +2587,19 @@ export function AdminDashboard({
       )}
 
       {/* =========================================================================
-          TAB 4: จัดการเพลงพื้นหลัง (Background Music)
+          TAB 3: จัดการจุ่มวัดดวง (Mystery Card Draw)
+          ========================================================================= */}
+      {activeTab === 'gacha' && (
+        <main className="admin-main-container">
+          <AdminGachaTab
+            boards={gachaBoards}
+            onUpdateBoards={onUpdateGachaBoards}
+          />
+        </main>
+      )}
+
+      {/* =========================================================================
+          TAB 5: จัดการเพลงพื้นหลัง (Background Music)
           ========================================================================= */}
       {activeTab === 'music' && (
         <main className="admin-main-container">

@@ -3,6 +3,7 @@ import { AppNavbar } from './components/AppNavbar';
 import { CardHomePage } from './components/CardHomePage';
 import { CardsPage } from './components/CardsPage';
 import { CustomBordersPage } from './components/CustomBordersPage';
+import { GachaPage } from './components/GachaPage';
 import { RoundDetailPage } from './components/RoundDetailPage';
 import { CreateRoundModal } from './components/CreateRoundModal';
 import { ContactModal } from './components/ContactModal';
@@ -43,6 +44,12 @@ import {
   saveBorderOrders,
   getNextOrderCode
 } from './utils/customBordersData';
+import {
+  DEFAULT_GACHA_BOARDS,
+  loadGachaBoards,
+  saveGachaBoards,
+  processGachaPlay
+} from './utils/gachaData';
 import confetti from 'canvas-confetti';
 import './App.css';
 
@@ -181,8 +188,9 @@ function App() {
   const [materials, setMaterials] = useState(DEFAULT_MATERIALS);
   const [shippingConfig, setShippingConfig] = useState(DEFAULT_SHIPPING);
   const [borderOrders, setBorderOrders] = useState([]);
+  const [gachaBoards, setGachaBoards] = useState(DEFAULT_GACHA_BOARDS);
 
-  // URL-driven navigation: 'home' (Cards Gallery) | 'board' (Round Detail) | 'cards' (Graded Cards) | 'borders' (Custom Borders) | 'admin' (Admin Backend)
+  // URL-driven navigation: 'home' (Cards Gallery) | 'board' (Round Detail) | 'cards' (Graded Cards) | 'borders' (Custom Borders) | 'gacha' (Mystery Draw) | 'admin' (Admin Backend)
   const [currentRoundId, setCurrentRoundId] = useState(() => {
     const fromUrl = getCardIdFromLocation();
     return fromUrl || initialLotteryRounds[0].id;
@@ -191,6 +199,7 @@ function App() {
   const [viewMode, setViewMode] = useState(() => {
     if (checkIsAdminUrl()) return 'admin';
     const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('tab') === 'gacha') return 'gacha';
     if (urlParams.get('tab') === 'borders') return 'borders';
     if (urlParams.get('tab') === 'cards') return 'cards';
     if (urlParams.get('tab') === 'contact' || window.location.pathname.endsWith('/contact')) return 'contact';
@@ -200,6 +209,7 @@ function App() {
 
   const [activeTab, setActiveTab] = useState(() => {
     const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('tab') === 'gacha') return 'gacha';
     if (urlParams.get('tab') === 'borders') return 'borders';
     if (urlParams.get('tab') === 'cards') return 'cards';
     if (urlParams.get('tab') === 'contact' || window.location.pathname.endsWith('/contact')) return 'contact';
@@ -215,20 +225,22 @@ function App() {
   // Active round object
   const currentRound = rounds.find(r => r.id === currentRoundId) || rounds[0] || initialLotteryRounds[0];
 
-  // Load custom slab borders data on mount
+  // Load custom slab borders & gacha boards data on mount
   useEffect(() => {
     let isMounted = true;
     Promise.all([
       loadBordersCatalog(),
       loadMaterialsConfig(),
       loadShippingConfig(),
-      loadBorderOrders()
-    ]).then(([loadedBorders, loadedMaterials, loadedShipping, loadedOrders]) => {
+      loadBorderOrders(),
+      loadGachaBoards()
+    ]).then(([loadedBorders, loadedMaterials, loadedShipping, loadedOrders, loadedGacha]) => {
       if (isMounted) {
         if (loadedBorders) setBorders(loadedBorders);
         if (loadedMaterials) setMaterials(loadedMaterials);
         if (loadedShipping) setShippingConfig(loadedShipping);
         if (loadedOrders) setBorderOrders(loadedOrders);
+        if (loadedGacha) setGachaBoards(loadedGacha);
       }
     });
     return () => { isMounted = false; };
@@ -441,6 +453,27 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleNavGacha = () => {
+    setActiveTab('gacha');
+    setViewMode('gacha');
+    window.history.pushState({ view: 'gacha' }, '', `${window.location.pathname}?tab=gacha`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleUpdateGachaBoards = (next) => {
+    setGachaBoards(next);
+    saveGachaBoards(next);
+  };
+
+  const handlePlayGachaSlot = async (boardId, slotNumber, playInfo) => {
+    const targetBoard = gachaBoards.find(b => b.id === boardId);
+    if (!targetBoard) throw new Error('ไม่พบกระดานที่เลือก');
+    const { updatedBoard, playRecord, isWinner } = processGachaPlay(targetBoard, slotNumber, playInfo);
+    const nextBoards = gachaBoards.map(b => b.id === boardId ? updatedBoard : b);
+    handleUpdateGachaBoards(nextBoards);
+    return { playRecord, isWinner };
+  };
+
   const handleUpdateBorders = (next) => {
     setBorders(next);
     saveBordersCatalog(next);
@@ -532,6 +565,8 @@ function App() {
           onUpdateShipping={handleUpdateShipping}
           orders={borderOrders}
           onUpdateOrders={handleUpdateBorderOrders}
+          gachaBoards={gachaBoards}
+          onUpdateGachaBoards={handleUpdateGachaBoards}
           onExitAdmin={handleNavHome}
           paymentConfig={paymentConfig}
           onUpdatePaymentConfig={setPaymentConfig}
@@ -551,6 +586,7 @@ function App() {
         onNavigateHome={handleNavHome}
         onNavigateCards={handleNavCards}
         onNavigateBorders={handleNavBorders}
+        onNavigateGacha={handleNavGacha}
         onOpenContact={handleNavContact}
         isAdmin={isAdmin}
       />
@@ -575,6 +611,15 @@ function App() {
           paymentConfig={paymentConfig}
           onSaveOrder={handleSaveNewBorderOrder}
           onNavigateHome={handleNavHome}
+        />
+      )}
+
+      {/* VIEW 2.5: GACHA MYSTERY DRAW PAGE (หน้าจุ่มการ์ดวัดดวง) */}
+      {viewMode === 'gacha' && (
+        <GachaPage
+          boards={gachaBoards}
+          paymentConfig={paymentConfig}
+          onPlaySlot={handlePlayGachaSlot}
         />
       )}
 
